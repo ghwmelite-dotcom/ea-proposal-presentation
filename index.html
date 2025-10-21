@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Mean-Reversion Scalper EA - Professional Proposal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            --card-bg: white;
+            --text-primary: #333;
+            --text-secondary: #666;
+            --border-color: #e9ecef;
+            --highlight-bg: #f8f9fa;
+        }
+        
+        [data-theme="dark"] {
+            --primary-gradient: linear-gradient(135deg, #0f1419 0%, #1a1f2e 50%, #2d1b3d 100%);
+            --card-bg: #1a1f2e;
+            --text-primary: #e9ecef;
+            --text-secondary: #b0b8c1;
+            --border-color: #2d3748;
+            --highlight-bg: #252d3d;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--primary-gradient);
+            overflow: hidden;
+            color: var(--text-primary);
+            transition: background 0.3s ease;
+        }
+        
+        #passwordScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            transition: opacity 0.5s, visibility 0.5s;
+        }
+        
+        #passwordScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .password-container {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+            text-align: center;
+            max-width: 500px;
+            animation: slideUp 0.6s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .password-container h2 {
+            color: #1e3c72;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        
+        .password-container p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 16px;
+        }
+        
+        .password-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+        
+        .password-input:focus {
+            outline: none;
+            border-color: #7e22ce;
+        }
+        
+        .password-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .password-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .password-error {
+            color: #dc3545;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .lock-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 9999;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            padding: 10px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+        
+        .theme-toggle span {
+            font-size: 20px;
+        }
+        
+        .download-btn {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+            font-weight: 600;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+        
+        .slide-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .slide {
+            width: 95%;
+            max-width: 1400px;
+            height: 95vh;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.4);
+            padding: 50px 60px;
+            display: none;
+            flex-direction: column;
+            position: relative;
+            overflow-y: auto;
+            transition: background 0.3s, color 0.3s;
+        }
+        
+        .slide.active {
+            display: flex;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .slide.active.slide-right {
+            animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .slide.active.slide-left {
+            animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .slide-number {
+            position: absolute;
+            bottom: 25px;
+            right: 40px;
+            color: #7e22ce;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        [data-theme="dark"] .slide-number {
+            color: #a78bfa;
+        }
+        
+        h1 {
+            background: linear-gradient(135deg, #1e3c72, #7e22ce);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 56px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 800;
+            animation: fadeInUp 0.8s ease;
+        }
+        
+        h2 {
+            color: #1e3c72;
+            font-size: 38px;
+            margin-bottom: 25px;
+            border-bottom: 4px solid #7e22ce;
+            padding-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        [data-theme="dark"] h2 {
+            color: #a78bfa;
+        }
+        
+        h3 {
+            color: #7e22ce;
+            font-size: 24px;
+            margin: 25px 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        [data-theme="dark"] h3 {
+            color: #c4b5fd;
+        }
+        
+        h4 {
+            color: #2a5298;
+            font-size: 20px;
+            margin: 15px 0 10px 0;
+        }
+        
+        [data-theme="dark"] h4 {
+            color: #93c5fd;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 26px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+            animation: fadeInUp 1s ease;
+        }
+        
+        .icon {
+            font-size: 42px;
+            display: inline-block;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, var(--highlight-bg) 0%, var(--border-color) 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #7e22ce;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: scaleIn 0.5s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(126, 34, 206, 0.2);
+        }
+        
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .metric-value {
+            color: #1e3c72;
+            font-size: 32px;
+            font-weight: 700;
+        }
+        
+        [data-theme="dark"] .metric-value {
+            color: #93c5fd;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .feature-item {
+            background: var(--highlight-bg);
+            padding: 15px 15px 15px 50px;
+            border-radius: 10px;
+            position: relative;
+            border-left: 4px solid #7e22ce;
+            line-height: 1.6;
+            transition: all 0.3s;
+            animation: fadeInUp 0.4s ease;
+        }
+        
+        .feature-item:hover {
+            background: var(--border-color);
+            transform: translateX(5px);
+        }
+        
+        .feature-item:before {
+            content: "✓";
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #7e22ce;
+            font-weight: bold;
+            font-size: 24px;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #ffc107;
+            margin: 20px 0;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        [data-theme="dark"] .highlight-box {
+            background: linear-gradient(135deg, #3d3416 0%, #4a4020 100%);
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #dc3545;
+            margin: 20px 0;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        [data-theme="dark"] .warning-box {
+            background: linear-gradient(135deg, #4a1c1c 0%, #5c2828 100%);
+        }
+        
+        .info-box {
+            background: var(--highlight-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #7e22ce;
+            transition: transform 0.3s;
+            animation: fadeInUp 0.5s ease;
+            margin: 15px 0;
+        }
+        
+        .info-box:hover {
+            transform: translateX(5px);
+        }
+        
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 30px 0;
+            animation: scaleIn 0.7s ease;
+        }
+        
+        .cta-section h3 {
+            color: white;
+            justify-content: center;
+        }
+        
+        .price-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            animation: scaleIn 0.6s ease;
+        }
+        
+        [data-theme="dark"] .price-card {
+            background: #2d3748;
+        }
+        
+        .price-amount {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1e3c72;
+            margin: 20px 0;
+        }
+        
+        [data-theme="dark"] .price-amount {
+            color: #93c5fd;
+        }
+        
+        .timeline-item {
+            background: var(--highlight-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #7e22ce;
+            margin: 15px 0;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        .nav-buttons {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 1000;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 15px rgba(126, 34, 206, 0.3);
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(126, 34, 206, 0.5);
+        }
+        
+        button:active:not(:disabled) {
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 4px;
+            background: linear-gradient(90deg, #1e3c72, #7e22ce);
+            transition: width 0.3s ease;
+            z-index: 9998;
+        }
+        
+        .slide::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .slide::-webkit-scrollbar-track {
+            background: var(--highlight-bg);
+            border-radius: 10px;
+        }
+        
+        .slide::-webkit-scrollbar-thumb {
+            background: #7e22ce;
+            border-radius: 10px;
+        }
+        
+        .slide::-webkit-scrollbar-thumb:hover {
+            background: #1e3c72;
+        }
+        
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 36px;
+            }
+            
+            h2 {
+                font-size: 28px;
+            }
+            
+            .slide {
+                padding: 30px 20px;
+            }
+            
+            .theme-toggle, .download-btn {
+                top: 10px;
+            }
+        }
+
+        ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        ul li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        table th {
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table tr:hover {
+            background: var(--highlight-bg);
+        }
+
+        .badge {
+            display: inline-block;
+            background: #7e22ce;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div id="passwordScreen">
+        <div class="password-container">
+            <div class="lock-icon">🔒</div>
+            <h2>Secure Access</h2>
+            <p>Enter password to view EA Development Proposal</p>
+            <input type="password" class="password-input" id="passwordInput" placeholder="Enter password">
+            <button class="password-btn" onclick="checkPassword()">Access Presentation</button>
+            <div class="password-error" id="passwordError">Incorrect password. Please try again.</div>
+            <p style="margin-top: 20px; font-size: 12px; color: #999;">Demo password: <strong>smartEA2024</strong></p>
+        </div>
+    </div>
+
+    <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Dark Mode</span>
+    </div>
+
+    <button class="download-btn" onclick="downloadPDF()">
+        <span>📥</span>
+        <span>Download PDF</span>
+    </button>
+
+    <div class="slide-container">
+        <!-- Slide 1: Title -->
+        <div class="slide active">
+            <h1>Smart Mean-Reversion Scalper EA</h1>
+            <p class="subtitle">Institutional-Grade Expert Advisor Development</p>
+            <div style="text-align: center; margin: 40px 0;">
+                <div style="font-size: 100px; margin-bottom: 20px;">🤖</div>
+                <h3 style="justify-content: center; color: #1e3c72; font-size: 28px;">MetaTrader 5 Expert Advisor</h3>
+                <p style="color: #666; margin-top: 20px; font-size: 18px; line-height: 1.6;">
+                    Professional automated trading system<br>
+                    Designed for $5,000 personal trading accounts
+                </p>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Project Value</div>
+                    <div class="metric-value">$1,200</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Timeline</div>
+                    <div class="metric-value">3 Weeks</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Target Win Rate</div>
+                    <div class="metric-value">55-65%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Account Size</div>
+                    <div class="metric-value">$5,000</div>
+                </div>
+            </div>
+            <div class="slide-number">1 / 15</div>
+        </div>
+
+        <!-- Slide 2: Project Overview -->
+        <div class="slide">
+            <h2><span class="icon">🎯</span> Project Overview</h2>
+            
+            <h3>📊 Trading Strategy</h3>
+            <p style="font-size: 18px; line-height: 1.8; margin: 15px 0;">
+                Mean-Reversion Scalper with RSI, Bollinger Bands, and EMA trend filter designed for forex major pairs and gold (XAU/USD).
+            </p>
+
+            <h3>🎯 Target Markets</h3>
+            <div class="features-grid">
+                <div class="feature-item">Forex Major Pairs (EURUSD, GBPUSD, USDJPY)</div>
+                <div class="feature-item">Gold (XAU/USD)</div>
+                <div class="feature-item">Optimized for M15 and H1 timeframes</div>
+            </div>
+
+            <h3>💰 Account Specifications</h3>
+            <div class="two-column">
+                <div class="info-box">
+                    <h4>Starting Capital</h4>
+                    <p><strong>$5,000 USD</strong><br>Personal trading account<br>Conservative growth approach</p>
+                </div>
+                <div class="info-box">
+                    <h4>Risk Parameters</h4>
+                    <p><strong>0.5% per trade</strong><br>Maximum 2.5% daily exposure<br>Weekend gap protection</p>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <h3 style="margin-top: 0;">💡 Core Philosophy</h3>
+                <p style="font-size: 17px; line-height: 1.8;">
+                    "Protect the $5,000 like it's $5,000,000. Compound conservatively. Survive first, profit second."
+                </p>
+            </div>
+            <div class="slide-number">2 / 15</div>
+        </div>
+
+        <!-- Slide 3: Core Strategy Components -->
+        <div class="slide">
+            <h2><span class="icon">⚙️</span> Core Strategy Components</h2>
+            
+            <h3>🔧 Technical Indicators</h3>
+            <div class="features-grid">
+                <div class="feature-item"><strong>200 EMA</strong> - Trend filter on 1H timeframe</div>
+                <div class="feature-item"><strong>RSI (14)</strong> - Oversold/overbought detection</div>
+                <div class="feature-item"><strong>Bollinger Bands (20, 2)</strong> - Breakout signals</div>
+                <div class="feature-item"><strong>ATR (14)</strong> - Dynamic stop loss sizing</div>
+            </div>
+
+            <h3>📈 Entry Rules</h3>
+            <div class="info-box">
+                <h4>🟢 BUY Signal</h4>
+                <ul>
+                    <li>Price touches Lower Bollinger Band</li>
+                    <li>RSI < 30 (oversold condition)</li>
+                    <li>Price above 200 EMA (bullish trend)</li>
+                    <li>Bullish engulfing pattern confirmation</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h4>🔴 SELL Signal</h4>
+                <ul>
+                    <li>Price touches Upper Bollinger Band</li>
+                    <li>RSI > 70 (overbought condition)</li>
+                    <li>Price below 200 EMA (bearish trend)</li>
+                    <li>Bearish engulfing pattern confirmation</li>
+                </ul>
+            </div>
+
+            <h3>🎯 Exit Strategy</h3>
+            <div class="two-column">
+                <div class="info-box">
+                    <h4>Take Profit</h4>
+                    <p>2:1 risk-reward ratio<br>Target: Middle Bollinger Band</p>
+                </div>
+                <div class="info-box">
+                    <h4>Stop Loss</h4>
+                    <p>Dynamic based on swing highs/lows<br>Optional: 1× ATR trailing stop</p>
+                </div>
+            </div>
+            <div class="slide-number">3 / 15</div>
+        </div>
+
+        <!-- Slide 4: Risk Management Framework -->
+        <div class="slide">
+            <h2><span class="icon">🛡️</span> Risk Management Framework</h2>
+            
+            <h3>⚡ Wealth Protection Core</h3>
+            <div class="warning-box">
+                <h4>🚨 Critical Safety Features</h4>
+                <ul>
+                    <li><strong>Weekend Gap Protection</strong> - Mandatory position closure by Friday 20:55 GMT</li>
+                    <li><strong>Daily Loss Circuit Breaker</strong> - 2-3% maximum daily loss</li>
+                    <li><strong>Consecutive Loss Prevention</strong> - 3-loss automatic pause</li>
+                    <li><strong>Drawdown Recovery Protocol</strong> - Triggered at 10%+ drawdown</li>
+                </ul>
+            </div>
+
+            <h3>📊 Adaptive Risk Engine</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Default Risk</div>
+                    <div class="metric-value">0.5%</div>
+                    <p style="margin-top: 5px; font-size: 13px;">$25 per trade</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Maximum Risk</div>
+                    <div class="metric-value">0.8%</div>
+                    <p style="margin-top: 5px; font-size: 13px;">$40 per trade</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Daily Exposure</div>
+                    <div class="metric-value">2.5%</div>
+                    <p style="margin-top: 5px; font-size: 13px;">$125 maximum</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Max Positions</div>
+                    <div class="metric-value">4</div>
+                    <p style="margin-top: 5px; font-size: 13px;">Simultaneously</p>
+                </div>
+            </div>
+
+            <h3>📅 Friday Risk Tapering</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time (GMT)</th>
+                        <th>Risk Multiplier</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>00:00-12:00</td>
+                        <td>1.0x</td>
+                        <td>Normal operations</td>
+                    </tr>
+                    <tr>
+                        <td>12:00-16:00</td>
+                        <td>0.8x</td>
+                        <td>Reduced risk</td>
+                    </tr>
+                    <tr>
+                        <td>16:00-18:00</td>
+                        <td>0.5x</td>
+                        <td>Minimal risk</td>
+                    </tr>
+                    <tr>
+                        <td>18:00-20:00</td>
+                        <td>0x</td>
+                        <td>No new trades</td>
+                    </tr>
+                    <tr>
+                        <td>20:00-20:55</td>
+                        <td>-</td>
+                        <td>Force close all</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="slide-number">4 / 15</div>
+        </div>
+
+        <!-- Slide 5: Advanced Features -->
+        <div class="slide">
+            <h2><span class="icon">🚀</span> Advanced Features</h2>
+            
+            <h3>🎯 Multi-Strategy Controller</h3>
+            <div class="features-grid">
+                <div class="feature-item"><strong>60%</strong> - Conservative Mean Reversion (Primary)</div>
+                <div class="feature-item"><strong>25%</strong> - Selective Breakout (High probability)</div>
+                <div class="feature-item"><strong>15%</strong> - Trend Following (Strong signals)</div>
+            </div>
+
+            <h3>⏰ Session & Timing Optimizer</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Session</th>
+                        <th>Trading Status</th>
+                        <th>Risk Level</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Asian (00-08 GMT)</td>
+                        <td>Limited*</td>
+                        <td>0.4% max</td>
+                    </tr>
+                    <tr>
+                        <td>London (08-12 GMT)</td>
+                        <td>OPTIMAL ⭐</td>
+                        <td>0.5% full</td>
+                    </tr>
+                    <tr>
+                        <td>NY Open (12-16 GMT)</td>
+                        <td>OPTIMAL ⭐</td>
+                        <td>0.5% full</td>
+                    </tr>
+                    <tr>
+                        <td>London/NY Overlap (13-16 GMT)</td>
+                        <td>PREMIUM 🏆</td>
+                        <td>0.6% best</td>
+                    </tr>
+                    <tr>
+                        <td>NY Close (16-20 GMT)</td>
+                        <td>Reduced</td>
+                        <td>0.4% max</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p style="font-size: 14px; color: #dc3545; margin-top: 10px;">*Gold exception: Avoid Asian session completely</p>
+
+            <h3>📰 Economic Calendar Integration</h3>
+            <div class="info-box">
+                <ul>
+                    <li><strong>High Impact News:</strong> No trading 30 minutes before/after</li>
+                    <li><strong>Medium Impact:</strong> Reduce risk by 50%</li>
+                    <li><strong>NFP, FOMC, CPI:</strong> No trading entire session</li>
+                    <li>Auto-fetch from investing.com or forexfactory</li>
+                </ul>
+            </div>
+            <div class="slide-number">5 / 15</div>
+        </div>
+
+        <!-- Slide 6: Asset Optimization -->
+        <div class="slide">
+            <h2><span class="icon">🌍</span> Asset-Class Optimization</h2>
+            
+            <h3>💱 FOREX MAJORS (Primary)</h3>
+            <div class="features-grid">
+                <div class="feature-item">EURUSD - Tight spreads, high liquidity</div>
+                <div class="feature-item">GBPUSD - Larger moves, trending behavior</div>
+                <div class="feature-item">USDJPY - Clean technical patterns</div>
+            </div>
+
+            <h3>🥇 GOLD (XAUUSD) - Secondary</h3>
+            <div class="warning-box">
+                <h4>⚠️ Special Gold Rules</h4>
+                <ul>
+                    <li><strong>ONLY</strong> trade London/NY sessions</li>
+                    <li><strong>NEVER</strong> Asian session (low liquidity)</li>
+                    <li>Higher volatility = Lower position size (0.4% max)</li>
+                    <li>News-sensitive: Strict calendar filtering required</li>
+                </ul>
+            </div>
+
+            <h3>📊 Risk Allocation by Asset</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Asset Class</th>
+                        <th>Max % of Capital</th>
+                        <th>Max Positions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Forex Majors</td>
+                        <td>1.5%</td>
+                        <td>3</td>
+                    </tr>
+                    <tr>
+                        <td>Gold</td>
+                        <td>0.8%</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>Indices</td>
+                        <td>1.0%</td>
+                        <td>2</td>
+                    </tr>
+                    <tr>
+                        <td><strong>TOTAL</strong></td>
+                        <td><strong>2.5%</strong></td>
+                        <td><strong>4 max</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight-box">
+                <h3 style="margin-top: 0;">💡 Correlation Control</h3>
+                <p style="font-size: 17px; line-height: 1.8;">
+                    Maximum 2 correlated pairs simultaneously to prevent overexposure to similar market moves.
+                </p>
+            </div>
+            <div class="slide-number">6 / 15</div>
+        </div>
+
+        <!-- Slide 7: Performance Expectations -->
+        <div class="slide">
+            <h2><span class="icon">📈</span> Expected Performance</h2>
+            
+            <h3>🎯 Conservative Projections</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Monthly Target</div>
+                    <div class="metric-value">3-8%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Max Drawdown</div>
+                    <div class="metric-value">&lt;15%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Win Rate Target</div>
+                    <div class="metric-value">55-65%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Risk:Reward</div>
+                    <div class="metric-value">2.5:1</div>
+                </div>
+            </div>
+
+            <h3>📊 Growth Timeline</h3>
+            <div class="two-column">
+                <div class="info-box">
+                    <h4>Year 1 Projection</h4>
+                    <p><strong>$5,000 → $10,000</strong><br>
+                    12-18 months timeframe<br>
+                    Sustainable compound growth</p>
+                </div>
+                <div class="info-box">
+                    <h4>Risk Metrics</h4>
+                    <p><strong>Sharpe Ratio:</strong> &gt;1.5<br>
+                    <strong>Recovery Time:</strong> &lt;2 weeks<br>
+                    <strong>Consistency:</strong> 70%+ winning months</p>
+                </div>
+            </div>
+
+            <h3>📉 Drawdown Management</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Current Drawdown</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0-5%</td>
+                        <td>Normal operations</td>
+                    </tr>
+                    <tr>
+                        <td>5-10%</td>
+                        <td>Reduce risk by 30%, increase R:R to 2.5:1</td>
+                    </tr>
+                    <tr>
+                        <td>10-15%</td>
+                        <td>Reduce risk by 50%, increase R:R to 3:1, pause 1 day</td>
+                    </tr>
+                    <tr>
+                        <td>15-20%</td>
+                        <td>Reduce risk by 70%, manual review required</td>
+                    </tr>
+                    <tr>
+                        <td>&gt;20%</td>
+                        <td>PAUSE - Manual intervention only</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="slide-number">7 / 15</div>
+        </div>
+
+        <!-- Slide 8: Project Deliverables -->
+        <div class="slide">
+            <h2><span class="icon">📦</span> Project Deliverables</h2>
+            
+            <h3>💻 Software Components</h3>
+            <div class="features-grid">
+                <div class="feature-item">Compiled EA (.ex5 file) for MT5</div>
+                <div class="feature-item">Full MQL5 source code (850-1,500 lines)</div>
+                <div class="feature-item">Modular class architecture</div>
+                <div class="feature-item">Complete code documentation</div>
+            </div>
+
+            <h3>📚 Documentation Package</h3>
+            <div class="features-grid">
+                <div class="feature-item">Installation and setup guide (PDF)</div>
+                <div class="feature-item">User manual with parameter explanations</div>
+                <div class="feature-item">Backtesting report (current market data)</div>
+                <div class="feature-item">Performance dashboard setup guide</div>
+            </div>
+
+            <h3>🛠️ Technical Features</h3>
+            <div class="two-column">
+                <div class="info-box">
+                    <h4>Risk Management</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li>✓ Automatic position sizing</li>
+                        <li>✓ Daily drawdown limits</li>
+                        <li>✓ Weekend gap protection</li>
+                        <li>✓ News event filters</li>
+                        <li>✓ Session time controls</li>
+                    </ul>
+                </div>
+                <div class="info-box">
+                    <h4>User Controls</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        <li>✓ Adjustable indicator parameters</li>
+                        <li>✓ Enable/disable filters</li>
+                        <li>✓ Customizable risk percentage</li>
+                        <li>✓ Trailing stop toggle</li>
+                        <li>✓ Comprehensive logging</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>🔄 Revisions & Support</h3>
+            <div class="highlight-box">
+                <ul>
+                    <li><strong>2 rounds of revisions</strong> based on your feedback</li>
+                    <li><strong>Unlimited days post-delivery support</strong> for bug fixes</li>
+                    <li><strong>Modifications beyond scope</strong> will be quoted separately</li>
+                </ul>
+            </div>
+            <div class="slide-number">8 / 15</div>
+        </div>
+
+        <!-- Slide 9: Project Timeline -->
+        <div class="slide">
+            <h2><span class="icon">📅</span> Project Timeline</h2>
+            
+            <h3>⏱️ Development Schedule (3 Weeks)</h3>
+            
+            <div class="timeline-item">
+                <h4>Days 1-2: Strategy Architecture</h4>
+                <ul>
+                    <li>Strategy logic mapping</li>
+                    <li>System architecture approval</li>
+                    <li>Development environment setup</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Days 3-7: Core Development</h4>
+                <ul>
+                    <li>Core EA functionality implementation</li>
+                    <li>Indicator integration (200 EMA, RSI, Bollinger Bands, ATR)</li>
+                    <li>Entry/exit signal generation</li>
+                    <li>Candlestick pattern recognition</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Days 8-10: Risk Management</h4>
+                <ul>
+                    <li>Position sizing calculator</li>
+                    <li>Daily loss tracking system</li>
+                    <li>Weekend gap protection</li>
+                    <li>Correlation control implementation</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Days 11-12: Testing & Debugging</h4>
+                <ul>
+                    <li>Initial testing on demo account</li>
+                    <li>Bug identification and fixing</li>
+                    <li>Performance optimization</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Day 13: Version 1.0 Delivery</h4>
+                <ul>
+                    <li>EA delivery with documentation</li>
+                    <li>Initial backtesting report</li>
+                    <li>User manual and setup guide</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Days 14-18: Revision Period</h4>
+                <ul>
+                    <li>Client feedback collection</li>
+                    <li>Implementation of requested changes</li>
+                    <li>Additional testing</li>
+                </ul>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Day 19: Final Delivery</h4>
+                <ul>
+                    <li>Final version approval</li>
+                    <li>Complete documentation handover</li>
+                    <li>Support period begins</li>
+                </ul>
+            </div>
+            <div class="slide-number">9 / 15</div>
+        </div>
+
+        <!-- Slide 10: Pricing -->
+        <div class="slide">
+            <h2><span class="icon">💰</span> Investment & Pricing</h2>
+            
+            <div class="cta-section">
+                <h3>Project Fee</h3>
+                <div class="price-card">
+                    <p style="color: #666; margin-bottom: 10px;">Total Project Investment</p>
+                    <div class="price-amount">$1,200</div>
+                    <p style="color: #666; margin-top: 10px;">Fair value for moderately complex EA</p>
+                </div>
+            </div>
+
+            <h3>💳 Payment Milestones (via Upwork)</h3>
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Milestone 1 - Start</div>
+                    <div class="metric-value">30%</div>
+                    <p style="margin-top: 10px; font-size: 14px;"><strong>$360</strong><br>Upon project acceptance</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Milestone 2 - Delivery</div>
+                    <div class="metric-value">40%</div>
+                    <p style="margin-top: 10px; font-size: 14px;"><strong>$480</strong><br>Upon code delivery</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Milestone 3 - Completion</div>
+                    <div class="metric-value">30%</div>
+                    <p style="margin-top: 10px; font-size: 14px;"><strong>$360</strong><br>After successful testing</p>
+                </div>
+            </div>
+
+            <h3>📋 What Each Milestone Includes</h3>
+            <div class="info-box">
+                <h4>Milestone 1 ($360)</h4>
+                <ul>
+                    <li>Strategy confirmation</li>
+                    <li>System architecture approval</li>
+                    <li>Development begins</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h4>Milestone 2 ($480)</h4>
+                <ul>
+                    <li>EA completed and delivered</li>
+                    <li>Documentation provided</li>
+                    <li>Initial testing completed</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <h4>Milestone 3 ($360)</h4>
+                <ul>
+                    <li>Revisions completed</li>
+                    <li>Final version approved</li>
+                    <li>EA performs as expected</li>
+                </ul>
+            </div>
+            <div class="slide-number">10 / 15</div>
+        </div>
+
+        <!-- Slide 11: Future Collaboration -->
+        <div class="slide">
+            <h2><span class="icon">🤝</span> Future Collaboration Pricing</h2>
+            
+            <h3>📊 Tiered Pricing Structure</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Simple EA</div>
+                    <div class="metric-value">$750</div>
+                    <p style="margin-top: 5px; font-size: 13px;">Basic indicators, simple logic</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Moderate EA</div>
+                    <div class="metric-value">$1,200</div>
+                    <p style="margin-top: 5px; font-size: 13px;">Like this project</p>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Complex EA</div>
+                    <div class="metric-value">$2,500</div>
+                    <p style="margin-top: 5px; font-size: 13px;">Multi-strategy, advanced features</p>
+                </div>
+            </div>
+
+            <h3>🎁 Volume Discounts</h3>
+            <div class="two-column">
+                <div class="info-box">
+                    <h4>3+ EAs per Quarter</h4>
+                    <p style="font-size: 24px; font-weight: 700; color: #28a745; margin: 15px 0;">10% Discount</p>
+                    <p>Save $120-$250 per EA</p>
+                </div>
+                <div class="info-box">
+                    <h4>5+ EAs per Quarter</h4>
+                    <p style="font-size: 24px; font-weight: 700; color: #28a745; margin: 15px 0;">15% Discount</p>
+                    <p>Save $180-$375 per EA</p>
+                </div>
+            </div>
+
+            <h3>⏰ Hourly Rate for Modifications</h3>
+            <div class="highlight-box">
+                <h4 style="color: #333; text-align: center; font-size: 28px;">$35/hour</h4>
+                <ul style="margin-top: 15px;">
+                    <li>EA modifications and enhancements</li>
+                    <li>Bug fixes after warranty period</li>
+                    <li>Optimization and parameter adjustments</li>
+                    <li>Monthly maintenance (retainer available)</li>
+                </ul>
+            </div>
+
+            <div class="cta-section">
+                <h3>Long-Term Partnership Benefits</h3>
+                <p style="font-size: 17px; margin-top: 15px; line-height: 1.8;">
+                    Priority support • Faster turnaround • Strategic consultation • Custom solutions
+                </p>
+            </div>
+            <div class="slide-number">11 / 15</div>
+        </div>
+
+        <!-- Slide 12: Important Disclaimers -->
+        <div class="slide">
+            <h2><span class="icon">⚠️</span> Important Disclaimers</h2>
+            
+            <h3>🚨 Trading Risk Acknowledgment</h3>
+            <div class="warning-box">
+                <h4>By proceeding with this project, you acknowledge:</h4>
+                <ul>
+                    <li><strong>No Performance Guarantees:</strong> This EA is a software tool only. No guarantees regarding profitability or results.</li>
+                    <li><strong>Trading Risks:</strong> Forex and gold trading involves substantial risk of loss. Past performance ≠ future results.</li>
+                    <li><strong>Not Financial Advice:</strong> I am a software developer, not a financial advisor.</li>
+                    <li><strong>Testing Required:</strong> Test thoroughly on demo account before using real funds.</li>
+                    <li><strong>Your Responsibility:</strong> All trading decisions and outcomes are your responsibility.</li>
+                    <li><strong>No Liability:</strong> Not liable for trading losses or financial harm from software use.</li>
+                </ul>
+            </div>
+
+            <h3>⚙️ Technical Disclaimer</h3>
+            <div class="info-box">
+                <ul>
+                    <li>This EA is designed for <strong>MetaTrader 5 only</strong></li>
+                    <li>Performance depends on broker execution, spreads, and slippage</li>
+                    <li>Market conditions may affect EA performance</li>
+                    <li>Proper installation and configuration required</li>
+                    <li>Requires stable internet connection and VPS for 24/7 operation</li>
+                </ul>
+            </div>
+
+            <h3>📜 Risk Warning</h3>
+            <div class="highlight-box">
+                <p style="font-size: 16px; line-height: 1.8; text-align: center;">
+                    <strong>Trading forex, gold, and CFDs on margin carries high risk and may not be suitable for all investors. 
+                    The high degree of leverage can work against you as well as for you. 
+                    You should carefully consider your investment objectives, level of experience, and risk appetite before deciding to trade.</strong>
+                </p>
+            </div>
+            <div class="slide-number">12 / 15</div>
+        </div>
+
+        <!-- Slide 13: Terms & Conditions -->
+        <div class="slide">
+            <h2><span class="icon">📋</span> Terms & Conditions</h2>
+            
+            <h3>🔐 Ownership & Usage Rights</h3>
+            <div class="info-box">
+                <ul>
+                    <li>You'll receive the compiled EA for your use</li>
+                    <li>May use on unlimited accounts under your control</li>
+                    <li>You may decide to resell, redistribute, or share the EA if you wish</li>
+                </ul>
+            </div>
+
+            <h3>🤝 Confidentiality</h3>
+            <div class="info-box">
+                <ul>
+                    <li>Your trading strategy remains confidential</li>
+                    <li>I will not share or reuse your specific strategy logic</li>
+                    <li>Both parties agree to keep project details confidential</li>
+                </ul>
+            </div>
+
+            <h3>🔄 Revisions Policy</h3>
+            <div class="info-box">
+                <ul>
+                    <li><strong>Unlimited rounds of revisions</strong> included for changes within original scope</li>
+                    <li>Changes outside original scope will be quoted separately</li>
+                    <li>Revisions completed within 2-5 business days</li>
+                </ul>
+            </div>
+
+            <h3>🛠️ Support Period</h3>
+            <div class="highlight-box">
+                <ul>
+                    <li><strong>Unlimited days</strong> of bug fix support from final delivery date</li>
+                    <li>Bug fixes cover technical errors in the code only</li>
+                    <li>Does not include strategy modifications or enhancements</li>
+                    <li>Support provided via Upwork messaging whenever required</li>
+                </ul>
+            </div>
+
+            <h3>💳 Payment Terms</h3>
+            <div class="info-box">
+                <ul>
+                    <li>All payments processed through Upwork milestone system</li>
+                    <li>No refunds after Milestone 2 is released</li>
+                    <li>Source files delivered only after full payment</li>
+                </ul>
+            </div>
+            <div class="slide-number">13 / 15</div>
+        </div>
+
+        <!-- Slide 14: Cancellation & Communication -->
+        <div class="slide">
+            <h2><span class="icon">📞</span> Cancellation & Communication</h2>
+            
+            <h3>🚫 Cancellation Policy</h3>
+            <div class="two-column">
+                <div class="info-box">
+                    <h4>Before Milestone 1</h4>
+                    <p>Full refund available<br>No work started yet<br>No penalties</p>
+                </div>
+                <div class="info-box">
+                    <h4>After Milestone 1</h4>
+                    <p>Work completed to date is non-refundable<br>Pro-rated refund for remaining work<br>All delivered code remains yours</p>
+                </div>
+            </div>
+
+            <h3>💬 Communication Guidelines</h3>
+            <div class="features-grid">
+                <div class="feature-item">All project communication via Upwork messaging</div>
+                <div class="feature-item">Response time: Promptly within business hours</div>
+                <div class="feature-item">Available for calls via Upwork video chat as needed</div>
+                <div class="feature-item">Regular progress updates throughout development</div>
+            </div>
+
+            <h3>📊 Progress Tracking</h3>
+            <div class="info-box">
+                <h4>You'll receive regular updates on:</h4>
+                <ul>
+                    <li>Development progress and milestones completed</li>
+                    <li>Any challenges or decisions requiring your input</li>
+                    <li>Testing results and performance metrics</li>
+                    <li>Estimated completion timeline adjustments</li>
+                </ul>
+            </div>
+
+            <h3>🎯 Quality Assurance</h3>
+            <div class="highlight-box">
+                <p style="font-size: 17px; line-height: 1.8;">
+                    Every deliverable goes through rigorous testing before being sent to you. 
+                    I take pride in delivering clean, well-documented code that performs as specified.
+                    Your satisfaction is my priority.
+                </p>
+            </div>
+            <div class="slide-number">14 / 15</div>
+        </div>
+
+        <!-- Slide 15: Next Steps -->
+        <div class="slide">
+            <h2><span class="icon">🚀</span> Next Steps</h2>
+            
+            <h3>✅ Getting Started</h3>
+            <div class="timeline-item">
+                <h4>Step 1: Review Proposal</h4>
+                <p>Carefully review this proposal and let me know if you have any questions</p>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Step 2: Confirm Scope</h4>
+                <p>Confirm the scope matches your requirements and expectations</p>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Step 3: Accept Contract</h4>
+                <p>Accept the Upwork contract with Milestone 1 funded ($360)</p>
+            </div>
+
+            <div class="timeline-item">
+                <h4>Step 4: Development Begins</h4>
+                <p>I'll begin work immediately and provide regular updates throughout the process</p>
+            </div>
+
+            <div class="cta-section" style="margin-top: 40px;">
+                <h3>Let's Build Your Trading Success Together</h3>
+                <p style="font-size: 19px; line-height: 1.9; margin: 20px 0;">
+                    I'm excited to work with you on this project and help you automate your trading strategy professionally. 
+                    Based on our discussion, I believe this EA will meet your needs and serve as a foundation for future collaboration.
+                </p>
+                <div style="margin-top: 30px;">
+                    <p style="font-size: 17px; margin-bottom: 15px;"><strong>Questions?</strong></p>
+                    <p style="font-size: 16px; line-height: 1.7;">
+                        Please don't hesitate to ask if anything needs clarification. 
+                        I'm here to ensure this project succeeds and meets your expectations.
+                    </p>
+                </div>
+                <div style="margin-top: 40px; padding: 25px; background: rgba(255,255,255,0.2); border-radius: 15px;">
+                    <p style="font-size: 20px; font-weight: 600;">Looking forward to building a successful long-term partnership!</p>
+                    <p style="font-size: 18px; margin-top: 15px;">Best regards,<br><strong>Osborn</strong></p>
+                </div>
+            </div>
+            <div class="slide-number">15 / 15</div>
+        </div>
+    </div>
+
+    <div class="nav-buttons">
+        <button id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+        <button id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let lastDirection = 1;
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressBar = document.getElementById('progressBar');
+
+        const correctPassword = 'smartEA2024';
+        
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            const error = document.getElementById('passwordError');
+            
+            if (input === correctPassword) {
+                document.getElementById('passwordScreen').classList.add('hidden');
+                localStorage.setItem('authenticated', 'true');
+            } else {
+                error.style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+                setTimeout(() => {
+                    error.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            if (localStorage.getItem('authenticated') === 'true') {
+                document.getElementById('passwordScreen').classList.add('hidden');
+            }
+        });
+
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const themeText = document.getElementById('themeText');
+            
+            if (body.getAttribute('data-theme') === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark Mode';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light Mode';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        window.addEventListener('load', () => {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').textContent = '☀️';
+                document.getElementById('themeText').textContent = 'Light Mode';
+            }
+        });
+
+        function downloadPDF() {
+            alert('PDF Download:\n\n1. Press Ctrl+P (Windows) or Cmd+P (Mac)\n2. Select "Save as PDF"\n3. Click "Save"\n\nOr use browser menu: File → Print → Save as PDF');
+            window.print();
+        }
+
+        function updateProgressBar() {
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            progressBar.style.width = progress + '%';
+        }
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active', 'slide-right', 'slide-left');
+            currentSlide = (n + slides.length) % slides.length;
+            
+            if (lastDirection > 0) {
+                slides[currentSlide].classList.add('slide-right');
+            } else {
+                slides[currentSlide].classList.add('slide-left');
+            }
+            
+            slides[currentSlide].classList.add('active');
+            slides[currentSlide].scrollTop = 0;
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+            
+            updateProgressBar();
+        }
+
+        function changeSlide(direction) {
+            lastDirection = direction;
+            showSlide(currentSlide + direction);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentSlide > 0) changeSlide(-1);
+            if (e.key === 'ArrowRight' && currentSlide < slides.length - 1) changeSlide(1);
+            if (e.key === 'Home') {
+                lastDirection = -1;
+                showSlide(0);
+            }
+            if (e.key === 'End') {
+                lastDirection = 1;
+                showSlide(slides.length - 1);
+            }
+            if (e.key === 'f' || e.key === 'F') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                }
+            }
+        });
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50 && currentSlide < slides.length - 1) {
+                changeSlide(1);
+            }
+            if (touchEndX > touchStartX + 50 && currentSlide > 0) {
+                changeSlide(-1);
+            }
+        }
+
+        showSlide(0);
+        updateProgressBar();
+    </script>
+</body>
+</html>
